@@ -53,7 +53,7 @@
 # ---- h-m-m ----
 -      hmm        @(*-2e|*-ext)   -H
 -      hmm-s      @(*-2e|*-ext)   -H -s
--      hmm-S      @(*-2e|*-ext)   -H -S
+-      hmm-big-S  @(*-2e|*-ext)   -H -S
 -      hmm-sS     @(*-2e|*-ext)   -H -s -S
 -      hmm-bold   @(*-2e|*-ext)   -H -b
 -      hmm-emph   @(*-2e|*-ext)   -H -i -l -M

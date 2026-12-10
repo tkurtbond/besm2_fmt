@@ -14,6 +14,13 @@ make test       # unit tests, golden-output tests, command-line tests
 make golden     # write golden files for new cases in test/golden.cases
 ```
 
+Names sort ignoring case by Unicode simple lowercase mapping over
+UTF-8 (`BESM2_Fmt.Utf8_Case`, a copy of
+[ova_fmt](https://github.com/tkurtbond/ova_fmt)'s; see PLAN.md §10).
+`make case-tables` regenerates its tables from the Unicode Character
+Database in `UCD` (default `/usr/share/unicode/ucd`), and `make test`
+checks them against it with `python3`.
+
 After a deliberate change to the output, `make golden-regenerate`
 rewrites every golden file in `test/golden/`; review the changes with
 `git diff` before committing them.

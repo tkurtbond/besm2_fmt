@@ -247,4 +247,4 @@ The `sort-ties` golden files came from besm2-rst itself; regenerate them with th
 
 After the fixes, move items 1–6 out of §5 into a "fixed in all four" list, and keep in §5 only what is left: the whitespace differences, the skill total that is always shown, and `+-1`.
 
-**Not in this plan.** `-d` in Ada and the port, `+-1` for negative counts-as values (no real data file has one), and Unicode folding and sorting, which is a separate decision.
+**Not in this plan.** `-d` in Ada and the port, `+-1` for negative counts-as values (no real data file has one), and Unicode folding and sorting, which was decided separately (PLAN.md §10): besm2_fmt and the poc ports now lower UTF-8 letters; the voc ports keep the Latin-1 byte fold, and besm2-rst lowers ASCII only.

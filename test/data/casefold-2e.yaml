@@ -1,0 +1,30 @@
+# Made up, every name invented for this test: UTF-8 case mapping
+# (PLAN.md, "UTF-8 case mapping").  Attributes, Defects and Skills are
+# sorted ignoring case, and each pair here is given in the order the old
+# Latin-1 To_Lower sorted it, which changed the lead bytes of "É", "Ä"
+# and "Σ".  Lowered as UTF-8, "éclair" sorts before "élan", "ängst"
+# before "ärger" and "σάλος" before "σκιά", so each pair is reversed.
+- name: Sofía Weiß — Σκιά
+  stats:
+    - name: Body
+      value: 4
+      points: 8
+  attributes:
+    - name: Élan
+      level: 1
+      points: 1
+    - name: éclair
+      level: 2
+      points: 2
+  defects:
+    - name: Ärger
+      points: -1
+    - name: ängst
+      points: -2
+  skills:
+    - name: Σκιά
+      level: 1
+      points: 1
+    - name: σάλος
+      level: 2
+      points: 2

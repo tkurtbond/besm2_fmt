@@ -1,8 +1,8 @@
-with Ada.Characters.Handling;
 with Ada.Strings;
 with Ada.Strings.Fixed;
 with Ada.Strings.Maps;
 with BESM2_Fmt.Text_Layout;
+with BESM2_Fmt.Utf8_Case;
 
 package body BESM2_Fmt.Entities is
 
@@ -24,9 +24,13 @@ package body BESM2_Fmt.Entities is
    function Trim_Whitespace (S : String) return String is
      (Ada.Strings.Fixed.Trim (S, Whitespace, Whitespace));
 
+   --  Case is ignored by lowering both names as UTF-8
+   --  (BESM2_Fmt.Utf8_Case; PLAN.md, "UTF-8 case mapping"), where
+   --  besm2-rst.scm and To_Lower lowered bytes as Latin-1.  UTF-8's
+   --  byte order is code-point order, so the sort is by code point once
+   --  lowered.
    function CI_Less (L, R : Unbounded_String) return Boolean is
-     (Ada.Characters.Handling.To_Lower (To_String (L)) <
-      Ada.Characters.Handling.To_Lower (To_String (R)));
+     (Utf8_Case.Lower (To_String (L)) < Utf8_Case.Lower (To_String (R)));
 
    --  A stable sort: names equal but for case keep their document
    --  order, as in besm2-rst.scm. Generic_Sorting's Sort isn't stable

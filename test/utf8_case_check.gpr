@@ -1,0 +1,18 @@
+--  The test program for BESM2_Fmt.Utf8_Case, which test/utf8_case.py
+--  runs (`make test`).
+
+with "../besm2_fmt.gpr";
+
+project Utf8_Case_Check is
+
+   for Languages use ("Ada");
+   for Source_Dirs use (".");
+   for Object_Dir use "../obj/test";
+   for Exec_Dir use "../obj/test";
+   for Main use ("utf8_case_check.adb");
+
+   package Compiler is
+      for Default_Switches ("Ada") use ("-gnat2012", "-gnatwa", "-g");
+   end Compiler;
+
+end Utf8_Case_Check;

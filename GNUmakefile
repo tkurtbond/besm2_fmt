@@ -71,7 +71,14 @@ COMPARISON_PDFS=build/PERFORMANCE-COMPARISON.ms.pdf build/SOURCE-COMPARISON.ms.p
 # HTML renderings of the same two comparison docs.
 COMPARISON_HTML=build/PERFORMANCE-COMPARISON.html build/SOURCE-COMPARISON.html
 
-.PHONY: all rst pdf hmm test golden golden-regenerate benchmark benchmark-alibfyaml-liveness pdf-comparison html-comparison install clean testclean
+.PHONY: all rst pdf hmm test golden golden-regenerate case-tables benchmark benchmark-alibfyaml-liveness pdf-comparison html-comparison install clean testclean
+
+# The Unicode Character Database that case_tables.py and
+# test/utf8_case.py read: UnicodeData.txt's simple case mappings, for
+# BESM2_Fmt.Utf8_Case (PLAN.md, "UTF-8 case mapping").  pounicode, which
+# the poc ports use, reads the same directory by default.
+UCD ?= /usr/share/unicode/ucd
+PYTHON ?= python3
 
 all: $(PROGRAM)
 
@@ -102,11 +109,15 @@ pdf: rst $(TEST_LETTEROUTPUT)
 
 hmm: $(PROGRAM) $(TEST_HMMOUTPUT)
 
-# Unit tests, then golden-output tests (test/golden.sh, with the cases
-# in test/golden.cases), then command-line tests (test/cli.sh), then
-# the upgraded fixtures against their originals (test/upgraded.sh).
+# Unit tests, BESM2_Fmt.Utf8_Case against the UCD and an oracle
+# (test/utf8_case.py), then golden-output tests (test/golden.sh, with
+# the cases in test/golden.cases), then command-line tests
+# (test/cli.sh), then the upgraded fixtures against their originals
+# (test/upgraded.sh).
 test: $(PROGRAM)
 	cd test && gprbuild -p -P test.gpr && ./test_text_layout
+	gprbuild -q -p -P test/utf8_case_check.gpr
+	$(PYTHON) -I test/utf8_case.py obj/test/utf8_case_check $(UCD)
 	test/golden.sh check ./$(PROGRAM)
 	test/cli.sh ./$(PROGRAM)
 	test/upgraded.sh ./$(PROGRAM)
@@ -121,6 +132,13 @@ golden: $(PROGRAM)
 # review the changes with git diff.
 golden-regenerate: $(PROGRAM)
 	test/golden.sh regenerate ./$(PROGRAM)
+
+# Rewrite src/besm2_fmt-utf8_case-tables.ads from the UCD.  Only when
+# the UCD changes, and ova_fmt's and pounicode's tables with it, so
+# every version still gives the same bytes.
+case-tables:
+	$(PYTHON) -I case_tables.py $(UCD) >src/besm2_fmt-utf8_case-tables.ads.new
+	mv src/besm2_fmt-utf8_case-tables.ads.new src/besm2_fmt-utf8_case-tables.ads
 
 # Reproduces PERFORMANCE-COMPARISON.md's besm2_fmt-vs-besm2-rst-family
 # performance numbers -- see tools/benchmark.sh's header comment for the

@@ -531,9 +531,54 @@ raises `Name_Error`/`Use_Error`; `Open_String` takes a `Name`), and
 needs those versions or later.
 
 Not changed: the port's section 2 (byte-wise case folding, underlines
-as long as the name in bytes), where the port copies this program to
-keep byte-for-byte output; and the quirks kept on purpose (section 5
+as long as the name in bytes), where the port copied this program to
+keep byte-for-byte output (case folding has since changed here: see
+§10); and the quirks kept on purpose (section 5
 there), such as exit status 0 after a bad input file.
+
+## 10. UTF-8 case mapping
+
+**Decision (2026-12-10):** names sort ignoring case by Unicode simple
+lowercase mapping, applied to UTF-8, as ova_fmt does (its PLAN.md §9
+item 11). `CI_Less` in `besm2_fmt-entities.adb` compares
+`Utf8_Case.Lower` of each name; it used
+`Ada.Characters.Handling.To_Lower`, which takes each byte for a
+Latin-1 character. That lowered UTF-8 lead bytes C3..DE by 32, so
+"É" (C3 89) sorted after "é", and "é" (C3 → E3) after "“" (E2).
+Lowered names now compare byte by byte, which for UTF-8 is code-point
+order. Invalid UTF-8 passes through unchanged.
+
+- `BESM2_Fmt.Utf8_Case` (`src/besm2_fmt-utf8_case*.ad[sb]`) is a
+  **copy** of ova_fmt's `Ova_Fmt.Utf8_Case`, renamed. Change it in
+  ova_fmt first, then copy it again. `case_tables.py` writes the
+  tables from the UCD (`make case-tables`, `UCD` default
+  `/usr/share/unicode/ucd`, 18.0.0); they match ova_fmt's but for the
+  package name. Only `Lower` is used; `Upper` stays so the copy is
+  whole.
+- `make test` builds `test/utf8_case_check` and checks it against the
+  UCD with `test/utf8_case.py`, as in ova_fmt.
+- New fixture `test/data/casefold-2e.yaml`: an attribute, a defect and
+  a skill pair (Élan/éclair, Ärger/ängst, Σκιά/σάλος), each given in
+  the order Latin-1 sorted them, so every pair swaps. Its 37 golden
+  files, and the five several-files goldens that include it, fail
+  with the old `To_Lower`.
+- **Golden change:** in `synthetic-2e`, "élan vital" now comes before
+  "“Quoted” Power" (U+00E9 < U+201C); before, it came after. That
+  swap is the whole of the regenerated diff in 37 synthetic-2e golden
+  files and in files, files-H, files-m, files-t and o-files.
+- **besm2-rst.scm** (`string-ci<?`) lowers ASCII only. So on
+  `synthetic-2e`'s "élan vital" and "“Quoted” Power" it now agrees
+  with this program (it always put é first), but on `casefold-2e` it
+  doesn't: it keeps "Élan" before "éclair", "Ärger" before "ängst"
+  and "Σκιά" before "σάλος". The golden files are this program's, as
+  they have been since §9; `sort-ties`, which came from besm2-rst,
+  has only ASCII names and is unchanged.
+- **The Oberon ports.** pobesm2_fmt2 (poc) and besm2_cg_po follow,
+  with `RopesUtf8.Lower` from the Ropes repository. The voc ports,
+  obesm2_fmt and obesm2_fmt2, keep Latin-1 folding (voc can't build
+  pounicode), so they now differ from this program on names whose
+  first differing letter is non-ASCII: `synthetic-2e` and
+  `casefold-2e`.
 
 ## Open questions
 
